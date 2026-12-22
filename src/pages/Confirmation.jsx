@@ -7,7 +7,7 @@ import { serviceLabel, subtotal, PREPAY_CODE, PREPAY_DISCOUNT } from '../config/
 import { fromDateStr } from '../lib/caTime.js';
 import { createBooking } from '../lib/api.js';
 import { loadDraft, clearDraft, loadLastBooking, saveLastBooking } from '../lib/draft.js';
-import { bookingPayload } from './Checkout.jsx';
+import { bookingPayload } from '../lib/bookingPayload.js';
 
 export default function Confirmation() {
   const [params] = useSearchParams();

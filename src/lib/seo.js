@@ -91,7 +91,7 @@ const NOT_FOUND = {
 export const ROUTES = [
   { path: '/', ssr: true, sitemap: true, priority: '1.0' },
   ...LANDING_PAGES.map((p) => ({ path: p.path, ssr: true, sitemap: true, priority: '0.9' })),
-  { path: '/book', ssr: false, sitemap: true, priority: '0.6' },
+  { path: '/book', ssr: false, sitemap: false }, // renders in the browser only, so crawlers see no content
   { path: '/checkout', ssr: false, sitemap: false },
   { path: '/confirmation', ssr: false, sitemap: false },
   { path: '/404', ssr: true, sitemap: false },

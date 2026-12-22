@@ -9,6 +9,7 @@ import { getPackage, serviceLabel, subtotal, PREPAY_CODE, PREPAY_DISCOUNT } from
 import { fromDateStr } from '../lib/caTime.js';
 import { createPaymentIntent, createBooking, getAvailability } from '../lib/api.js';
 import { loadDraft, saveDraft, clearDraft, saveLastBooking } from '../lib/draft.js';
+import { bookingPayload } from '../lib/bookingPayload.js';
 
 const PK = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || '';
 const stripeReady = PK.startsWith('pk_') && !PK.includes('REPLACE');
@@ -34,22 +35,6 @@ const APPEARANCE = {
   },
 };
 
-export function bookingPayload(draft, paymentStatus, extra = {}) {
-  return {
-    pkg: draft.pkg,
-    addon: Boolean(draft.addon),
-    coupon: draft.coupon || '',
-    date: draft.date,
-    time: draft.time,
-    name: draft.info.name.trim(),
-    phone: draft.info.phone.trim(),
-    email: draft.info.email.trim(),
-    vehicle: draft.info.vehicle.trim(),
-    address: draft.info.address.trim(),
-    payment_status: paymentStatus,
-    ...extra,
-  };
-}
 
 function PayForm({ draft, total, onPaid, busy, setBusy }) {
   const stripe = useStripe();
