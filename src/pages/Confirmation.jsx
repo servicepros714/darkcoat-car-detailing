@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { format } from 'date-fns';
 import { CheckCircle2, Loader2, Phone, CalendarDays, MapPin, Car } from 'lucide-react';
 import { BUSINESS } from '../config/business.js';
-import { serviceLabel, subtotal, PREPAY_CODE, PREPAY_DISCOUNT } from '../config/services.js';
+import { serviceLabel, subtotal, COUPONS } from '../config/services.js';
 import { fromDateStr } from '../lib/caTime.js';
 import { createBooking } from '../lib/api.js';
 import { loadDraft, clearDraft, loadLastBooking, saveLastBooking } from '../lib/draft.js';
@@ -30,7 +30,7 @@ export default function Confirmation() {
     }
     setStatus('saving');
     const sub = subtotal(draft.pkg, draft.addon);
-    const total = draft.coupon === PREPAY_CODE ? sub - PREPAY_DISCOUNT : sub;
+    const total = sub - (COUPONS[draft.coupon] || 0);
     createBooking(bookingPayload(draft, 'Paid', { payment_intent_id: piId }))
       .then((res) => {
         const saved = {

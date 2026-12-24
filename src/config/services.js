@@ -52,6 +52,7 @@ export const ADDON = {
 
 export const PREPAY_CODE = 'PREPAY';
 export const PREPAY_DISCOUNT = 15;
+export const COUPONS = { [PREPAY_CODE]: PREPAY_DISCOUNT, XMAS: 25 }; // must match worker/worker.js
 
 export function getPackage(id) {
   return PACKAGES.find((p) => p.id === id) || null;

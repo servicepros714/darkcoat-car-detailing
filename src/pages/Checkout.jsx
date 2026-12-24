@@ -5,7 +5,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { format } from 'date-fns';
 import { ArrowLeft, Lock, Tag, X, Loader2, BadgePercent } from 'lucide-react';
-import { getPackage, serviceLabel, subtotal, PREPAY_CODE, PREPAY_DISCOUNT } from '../config/services.js';
+import { getPackage, serviceLabel, subtotal, COUPONS, PREPAY_CODE, PREPAY_DISCOUNT } from '../config/services.js';
 import { fromDateStr } from '../lib/caTime.js';
 import { createPaymentIntent, createBooking, getAvailability } from '../lib/api.js';
 import { loadDraft, saveDraft, clearDraft, saveLastBooking } from '../lib/draft.js';
@@ -109,7 +109,7 @@ export default function Checkout() {
   const draft = useMemo(() => loadDraft(), []);
   const complete = draft && draft.pkg && draft.date && draft.time && draft.info?.name;
 
-  const [coupon, setCoupon] = useState(draft?.coupon === PREPAY_CODE ? PREPAY_CODE : '');
+  const [coupon, setCoupon] = useState(COUPONS[draft?.coupon] ? draft.coupon : '');
   const [codeInput, setCodeInput] = useState('');
   const [clientSecret, setClientSecret] = useState('');
   const [intentError, setIntentError] = useState('');
@@ -122,7 +122,7 @@ export default function Checkout() {
   }, [complete, navigate]);
 
   const sub = complete ? subtotal(draft.pkg, draft.addon) : 0;
-  const discount = coupon === PREPAY_CODE ? PREPAY_DISCOUNT : 0;
+  const discount = COUPONS[coupon] || 0;
   const total = sub - discount;
 
   // Keep coupon in the draft (needed if Stripe redirects for 3-D Secure).
@@ -173,10 +173,10 @@ export default function Checkout() {
       couponRef.current?.focus();
       return;
     }
-    if (c === PREPAY_CODE) {
-      setCoupon(PREPAY_CODE);
+    if (COUPONS[c]) {
+      setCoupon(c);
       setCodeInput('');
-      toast.success(`$${PREPAY_DISCOUNT} off applied`);
+      toast.success(`$${COUPONS[c]} off applied`);
     } else {
       toast.error('That code isn’t valid.');
       couponRef.current?.focus();
@@ -259,7 +259,7 @@ export default function Checkout() {
             <div className="summary__row summary__row--discount">
               <div>
                 <strong>
-                  <Tag size={14} /> {PREPAY_CODE}
+                  <Tag size={14} /> {coupon}
                 </strong>
                 <button type="button" className="text-btn" onClick={() => setCoupon('')}>
                   <X size={13} /> Remove
